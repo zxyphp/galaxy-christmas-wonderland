@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05040b" />
+  <title>星河圣诞奇境 · Galaxy Christmas Wonderland</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Long+Cang&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <!-- Starry Loading Progress Overlay -->
+    <div id="loading-overlay" aria-live="polite">
+      <div class="loading-box">
+        <div class="loading-star">✦</div>
+        <div class="loading-title">星河圣诞奇境</div>
+        <div class="loading-subtitle" id="loading-status">正在唤醒圣诞老人、驯鹿与童话雪屋...</div>
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+        <div class="loading-percent" id="loading-percent">0%</div>
+      </div>
+    </div>
+
+    <!-- Top-Left Editable Greeting & Countdown -->
+    <div id="hero-header">
+      <h1 id="greeting" contenteditable="true" spellcheck="false" title="点击即可编辑圣诞标题">Merry Christmas</h1>
+      <div id="countdown-pill" title="距离下一个圣诞节">
+        <span class="pulse-dot"></span>
+        <span id="countdown-text">正在计算圣诞倒计时...</span>
+      </div>
+    </div>
+
+    <!-- Blessing Floating Display Overlay -->
+    <div id="blessing-display" class="hidden" aria-live="polite">
+      <div class="blessing-card">
+        <button id="btn-close-blessing-display" class="icon-close-mini" title="隐藏祝福">✕</button>
+        <div id="blessing-to" class="blessing-to"></div>
+        <div id="blessing-lines" class="blessing-lines"></div>
+        <div id="blessing-from" class="blessing-from"></div>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Hover Tooltip -->
+    <div id="hover-tooltip" class="hidden"></div>
+
+    <!-- Top-Right Quick Floating Controls -->
+    <div id="floating-actions">
+      <button id="btn-toolbar-show" class="glass-pill hidden" title="展开控制栏">
+        <span>✨ 控制台</span>
+      </button>
+      <button id="btn-sound" class="glass-circle" title="开关圣诞音乐与音效 (M)" aria-label="开关音乐">
+        <span class="sound-icon">♪</span>
+      </button>
+    </div>
+
+    <!-- Main Top Frosted Glass Toolbar -->
+    <header id="toolbar" role="toolbar" aria-label="星河圣诞控制台">
+      <div class="toolbar-row primary-row">
+        <button id="btn-play" class="tb-btn icon-only" title="暂停/继续旋转 (Space)">❚❚</button>
+        <button id="btn-intro" class="tb-btn icon-only" title="重播开场聚合成树动画 (I)">✦</button>
+        <div class="tb-sep"></div>
+
+        <button id="btn-nebula" class="tb-btn" title="星云散开 / 聚合成树 (N)">星云散开</button>
+        <button id="btn-fireworks" class="tb-btn" title="开启/停止倒计时烟花秀 (F)">🎆 烟花秀</button>
+        <button id="btn-drop-gift" class="tb-btn" title="圣诞老人空投发光礼盒 (D)">🎁 空投礼物</button>
+        <button id="btn-wish-meteor" class="tb-btn" title="召唤许愿流星雨 (W)">☄️ 许愿流星</button>
+
+        <div class="tb-sep"></div>
+
+        <!-- 5 Theme Dots -->
+        <div id="theme-picker" class="theme-picker" aria-label="主题配色"></div>
+
+        <div class="tb-sep"></div>
+
+        <!-- Feature Modals -->
+        <button id="btn-layers" class="tb-btn" title="元素开关与画质调节">⚙️ 场景</button>
+        <button id="btn-photos" class="tb-btn" title="管理3D星河照片挂件 (G)">🖼️ 照片</button>
+        <button id="btn-blessing" class="tb-btn" title="编辑冬日祝福语与烟花文字">💌 祝福</button>
+        <button id="btn-snapshot" class="tb-btn" title="保存当前画面为高清贺卡图片">📸 贺卡</button>
+
+        <div class="tb-sep"></div>
+
+        <button id="btn-next-song" class="tb-btn" title="切换圣诞音乐 (C)">切歌</button>
+        <button id="btn-reset" class="tb-btn" title="重置镜头 (R)">重置</button>
+        <button id="btn-fullscreen" class="tb-btn" title="全屏沉浸体验">全屏</button>
+        <button id="btn-shortcuts" class="tb-btn icon-only" title="快捷键与互动彩蛋说明 (?)">?</button>
+        <button id="btn-toolbar-hide" class="tb-btn subtle" title="收起控制栏">收起</button>
+      </div>
+
+      <div class="toolbar-row secondary-row">
+        <!-- Camera Presets -->
+        <div id="camera-presets" class="camera-presets">
+          <span class="row-label">视角:</span>
+          <button class="cam-chip active" data-cam="overview">🌌 全景奇境</button>
+          <button class="cam-chip" data-cam="tree">🎄 星河圣树</button>
+          <button class="cam-chip" data-cam="sleigh">🛷 跟随雪橇</button>
+          <button class="cam-chip" data-cam="village">🏠 童话雪屋</button>
+          <button class="cam-chip" data-cam="aurora">✨ 仰望极光</button>
+        </div>
+        <div id="status-bar" class="status-bar">
+          <span id="status-text">加载星河粒子中...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom Interactive Hint & Watermark -->
+    <div id="bottom-hint">
+      <span>💡 提示：拖拽旋转 · 滚轮缩放 · 点击雪橇 / 礼盒 / 雪人 / 小鹿 / 雪屋可触发彩蛋</span>
+    </div>
+    <div id="watermark">✧ Galaxy Christmas Wonderland ✧</div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Surprise Gift Wish Popup -->
+    <div id="gift-popup" class="modal-backdrop hidden">
+      <div class="modal-card gift-card-modal" role="dialog" aria-modal="true" aria-label="圣诞惊喜礼签">
+        <div class="gift-badge">🎁 圣诞惊喜礼签</div>
+        <h3 id="gift-popup-title">冬日限定好运</h3>
+        <p id="gift-popup-body"></p>
+        <button id="btn-close-gift-popup" class="primary-btn">收下这份祝福 ✨</button>
+      </div>
+    </div>
+
+    <!-- Modal: Scene Layers & Quality Settings -->
+    <div id="modal-layers" class="modal-backdrop hidden">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="场景元素与画质设置">
+        <div class="modal-header">
+          <h2>⚙️ 场景元素与画质设置</h2>
+          <button class="modal-close" data-close="modal-layers">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-section">
+            <label class="setting-title">粒子画质档位</label>
+            <div class="segmented-control" id="quality-control">
+              <button data-quality="low">流畅 (35k)</button>
+              <button data-quality="medium" class="active">标准 (75k)</button>
+              <button data-quality="high">精细 (135k)</button>
+            </div>
+          </div>
+
+          <div class="setting-section">
+            <label class="setting-title">场景元素显示开关</label>
+            <div class="toggle-grid">
+              <label class="toggle-item"><input type="checkbox" id="toggle-sleigh" checked /> <span>🛷 圣诞老人与驯鹿雪橇</span></label>
+              <label class="toggle-item"><input type="checkbox" id="toggle-village" checked /> <span>🏠 童话木屋与雪松林</span></label>
+              <label class="toggle-item"><input type="checkbox" id="toggle-characters" checked /> <span>🦌 地面小鹿、雪人与礼盒</span></label>
+              <label class="toggle-item"><input type="checkbox" id="toggle-aurora" checked /> <span>🌌 流动北极光与弯月</span></label>
+              <label class="toggle-item"><input type="checkbox" id="toggle-snow" checked /> <span>❄️ 双层立体飘雪</span></label>
+              <label class="toggle-item"><input type="checkbox" id="toggle-photos" checked /> <span>🖼️ 环绕星河照片挂件</span></label>
+            </div>
+          </div>
+
+          <div class="setting-section sliders-section">
+            <div class="slider-row">
+              <span>✨ 梦幻辉光强度</span>
+              <input type="range" id="slider-bloom" min="0" max="1.2" step="0.04" value="0.42" />
+              <span id="val-bloom" class="slider-val">0.42</span>
+            </div>
+            <div class="slider-row">
+              <span>❄️ 飘雪密度速度</span>
+              <input type="range" id="slider-snow" min="0.2" max="2.5" step="0.1" value="1.0" />
+              <span id="val-snow" class="slider-val">1.0x</span>
+            </div>
+            <div class="slider-row">
+              <span>🛷 雪橇飞行速度</span>
+              <input type="range" id="slider-sleigh" min="0.3" max="2.5" step="0.1" value="1.0" />
+              <span id="val-sleigh" class="slider-val">1.0x</span>
+            </div>
+            <div class="slider-row">
+              <span>🔊 音乐与音效音量</span>
+              <input type="range" id="slider-volume" min="0" max="1" step="0.05" value="0.6" />
+              <span id="val-volume" class="slider-val">60%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Photo Ornaments Manager -->
+    <div id="modal-photos" class="modal-backdrop hidden">
+      <div class="modal-card wide-modal" role="dialog" aria-modal="true" aria-label="星河照片挂件">
+        <div class="modal-header">
+          <h2>🖼️ 星河照片挂件 (<span id="photo-count">0</span> / 25)</h2>
+          <button class="modal-close" data-close="modal-photos">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">上传你喜爱的照片或生成的圣诞插画，它们会化作发光 3D 挂件环绕圣诞树轻轻旋转；在 3D 画面中点击任意挂件可平滑拉近欣赏。</p>
+          <div class="photo-actions">
+            <label class="primary-btn upload-label">
+              ＋ 上传本地图片
+              <input type="file" id="input-photo-upload" accept="image/*" multiple hidden />
+            </label>
+            <button id="btn-load-sample-photos" class="secondary-btn">✨ 载入内置圣诞插画卡</button>
+            <button id="btn-clear-photos" class="danger-btn">清空全部</button>
+          </div>
+          <div id="photo-grid" class="photo-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Blessing & Sky Fireworks Text Editor -->
+    <div id="modal-blessing" class="modal-backdrop hidden">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="编辑冬日祝福与烟花文字">
+        <div class="modal-header">
+          <h2>💌 编辑冬日祝福与烟花文字</h2>
+          <button class="modal-close" data-close="modal-blessing">✕</button>
+        </div>
+        <div class="modal-body form-body">
+          <div class="form-group">
+            <label for="input-blessing-to">称呼 / 抬头</label>
+            <input type="text" id="input-blessing-to" value="TO: 亲爱的你" maxlength="40" />
+          </div>
+          <div class="form-group">
+            <label for="input-blessing-lines">祝福正文（每行一句，逐行柔光浮现）</label>
+            <textarea id="input-blessing-lines" rows="4">愿星河长明，驯鹿踏雪而来，
+把这一年所有的温柔与惊喜，
+悄悄放进你的圣诞袜里，
+平安顺遂，岁岁常欢愉。</textarea>
+          </div>
+          <div class="form-group">
+            <label for="input-blessing-from">落款署名（选填）</label>
+            <input type="text" id="input-blessing-from" value="—— 圣诞老人与星河守望者" maxlength="40" />
+          </div>
+          <div class="form-group">
+            <label for="input-firework-text">烟花秀星空粒子文字（支持中英文/数字）</label>
+            <input type="text" id="input-firework-text" value="MERRY XMAS" maxlength="16" />
+          </div>
+          <div class="form-actions">
+            <button id="btn-save-blessing" class="primary-btn">保存并展示祝福 ✨</button>
+            <button id="btn-preview-sky-text" class="secondary-btn">🎆 立即绽放烟花文字</button>
+            <button id="btn-reset-blessing" class="secondary-btn">恢复默认</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Shortcuts & Easter Eggs Guide -->
+    <div id="modal-shortcuts" class="modal-backdrop hidden">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="快捷键与3D互动彩蛋">
+        <div class="modal-header">
+          <h2>✨ 快捷键与 3D 互动彩蛋</h2>
+          <button class="modal-close" data-close="modal-shortcuts">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="guide-section">
+            <h3>🖱️ 3D 场景点击彩蛋</h3>
+            <ul class="guide-list">
+              <li><b>圣诞老人雪橇</b>：点击让驯鹿加速冲刺、奏响银铃并空投发光礼盒！</li>
+              <li><b>树下礼盒堆</b>：点击弹开礼盒绽放星花，抽取一张冬日限定祝福签！</li>
+              <li><b>发光小雪人</b>：点击让雪人开心跃起转圈并撒出雪晶！</li>
+              <li><b>雪地小鹿群</b>：点击唤醒小鹿轻盈跳跃，脚下泛起星光涟漪！</li>
+              <li><b>童话雪屋</b>：点击点亮烟囱星光烟花与门灯暖辉！</li>
+              <li><b>环绕照片挂件</b>：点击任意挂件，镜头平滑推进特写欣赏！</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>⌨️ 快捷按键</h3>
+            <div class="shortcut-grid">
+              <div><kbd>Space</kbd> 暂停/继续自动旋转</div>
+              <div><kbd>N</kbd> 星云散开 / 聚合成树</div>
+              <div><kbd>F</kbd> 开启/停止烟花秀</div>
+              <div><kbd>D</kbd> 雪橇空投礼物</div>
+              <div><kbd>W</kbd> 召唤许愿流星雨</div>
+              <div><kbd>M</kbd> 音乐与音效开关</div>
+              <div><kbd>C</kbd> 切换圣诞乐曲</div>
+              <div><kbd>I</kbd> 重播开场动画</div>
+              <div><kbd>R</kbd> 重置全景镜头</div>
+              <div><kbd>1-5</kbd> 切换 5 个预设镜头视角</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

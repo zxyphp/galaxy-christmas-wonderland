@@ -1,0 +1,6 @@
+node_modules/
+dist/
+assets-backup/
+backup/
+.DS_Store
+*.log
