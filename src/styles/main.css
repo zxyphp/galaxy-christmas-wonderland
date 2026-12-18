@@ -156,6 +156,27 @@ body,
   background: rgba(255, 255, 255, 0.06);
 }
 
+#dedication-subtitle {
+  margin-top: 2px;
+  margin-left: 6px;
+  font-family: "Noto Serif SC", "PingFang SC", serif;
+  font-size: clamp(0.86rem, 1.35vw, 1.08rem);
+  letter-spacing: 0.08em;
+  color: #ffe3ef;
+  text-shadow: 0 0 14px rgba(255, 130, 185, 0.8), 0 0 28px rgba(248, 212, 123, 0.45);
+  outline: none;
+  cursor: text;
+  user-select: text;
+  padding: 2px 6px;
+  border-radius: 8px;
+  transition: background 0.25s ease;
+}
+
+#dedication-subtitle:hover,
+#dedication-subtitle:focus {
+  background: rgba(255, 150, 200, 0.12);
+}
+
 #countdown-pill {
   display: inline-flex;
   align-items: center;
@@ -329,6 +350,20 @@ body,
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 14px var(--accent-soft);
+}
+
+.tb-btn.love-btn {
+  background: linear-gradient(135deg, rgba(255, 118, 174, 0.28), rgba(248, 212, 123, 0.26));
+  border-color: rgba(255, 158, 202, 0.65);
+  color: #ffe8f2;
+  font-weight: 500;
+  box-shadow: 0 0 16px rgba(255, 118, 174, 0.28);
+}
+
+.tb-btn.love-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 118, 174, 0.45), rgba(248, 212, 123, 0.38));
+  border-color: #ffb8d9;
+  box-shadow: 0 0 22px rgba(255, 130, 188, 0.55);
 }
 
 .tb-btn.subtle {

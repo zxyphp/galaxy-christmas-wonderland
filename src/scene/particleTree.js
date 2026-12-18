@@ -483,13 +483,13 @@ export class GalaxyParticleTree {
     if (!text || !text.trim()) return;
 
     const canvas = document.createElement('canvas');
-    canvas.width = 768;
-    canvas.height = 192;
+    canvas.width = 1024;
+    canvas.height = 224;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const fontSize = text.length <= 2 ? 150 : text.length <= 8 ? 102 : 76;
-    ctx.font = `700 ${fontSize}px "Cinzel", "Noto Serif SC", sans-serif`;
+    const fontSize = text.length <= 2 ? 168 : text.length <= 8 ? 112 : 84;
+    ctx.font = `700 ${fontSize}px "Noto Serif SC", "PingFang SC", "Cinzel", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';

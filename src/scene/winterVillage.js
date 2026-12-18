@@ -214,9 +214,15 @@ export class WinterVillage {
     if (this.groundDeer.length) {
       const heights = [3.6, 3.0, 2.35];
       const flips = [false, true, false];
+      const deerLabels = [
+        '🦌 守护小鹿 · 点击看它欢快跃起',
+        '🦌 温柔鹿妈妈 (致 琼) · 点击触发星光跳跃',
+        '🦌 调皮小幼鹿 (致 Amy) · 点击看小宝贝蹦跳',
+      ];
       this.groundDeer.forEach((deer, idx) => {
         const chosenGlb = idx === 2 && fawnGlb ? fawnGlb : deerGlb || fawnGlb;
         const chosenImg = idx === 2 && fawnImg ? fawnImg : deerImg || fawnImg;
+        const label = deerLabels[idx] || '🦌 雪地小鹿 · 点击看它轻盈跃起';
 
         if (chosenGlb) {
           deer.children.forEach((c) => (c.visible = false));
@@ -226,7 +232,7 @@ export class WinterVillage {
             if (o.isMesh) {
               o.userData.interactiveType = 'deer';
               o.userData.interactiveIndex = idx;
-              o.userData.interactiveLabel = '🦌 雪地小鹿 · 点击看它轻盈跃起';
+              o.userData.interactiveLabel = label;
             }
           });
           deer.add(clone);
@@ -239,7 +245,7 @@ export class WinterVillage {
           const sp = this.createGroundedSprite(chosenImg, heights[idx] || 3.0, flips[idx]);
           sp.userData.interactiveType = 'deer';
           sp.userData.interactiveIndex = idx;
-          sp.userData.interactiveLabel = '🦌 雪地小鹿 · 点击看它轻盈跃起';
+          sp.userData.interactiveLabel = label;
           deer.add(sp);
           this.addContactShadow(deer, heights[idx] * 0.36);
           deer.userData.customSprite = sp;

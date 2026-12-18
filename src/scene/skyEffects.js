@@ -334,14 +334,14 @@ export class SkyEffects {
   /**
    * Launches a single 3D firework rocket that rises and bursts into a colorful pattern.
    */
-  launchFirework(customPos = null) {
+  launchFirework(customPos = null, forcedPattern = null, forcedColor = null) {
     const targetX = customPos ? customPos.x : (Math.random() - 0.5) * 32;
     const targetY = customPos ? customPos.y : 16 + Math.random() * 11;
     const targetZ = customPos ? customPos.z : -6 - Math.random() * 18;
 
     const startPos = new THREE.Vector3(targetX + (Math.random() - 0.5) * 3, 1.0, targetZ);
     const palette = [0xffd166, 0xff6b8b, 0x64f4ac, 0x76dfff, 0xc77dff, 0xff9f43, 0xfff5c0];
-    const colorHex = palette[Math.floor(Math.random() * palette.length)];
+    const colorHex = forcedColor ?? palette[Math.floor(Math.random() * palette.length)];
 
     const spark = new THREE.Sprite(
       new THREE.SpriteMaterial({
@@ -363,7 +363,7 @@ export class SkyEffects {
       targetY,
       speed: 14 + Math.random() * 6,
       colorHex,
-      pattern: Math.random() < 0.28 ? 'heart' : Math.random() < 0.55 ? 'ring' : 'sphere',
+      pattern: forcedPattern || (Math.random() < 0.34 ? 'heart' : Math.random() < 0.58 ? 'ring' : 'sphere'),
     });
   }
 

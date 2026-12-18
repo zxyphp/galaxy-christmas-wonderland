@@ -1,5 +1,5 @@
 import { THEMES, GIFT_WISHES } from '../config/themes.js';
-import { createBuiltInPhotoCards } from '../scene/textures.js';
+import { createBuiltInPhotoCards, createPolaroidFromImage } from '../scene/textures.js';
 
 export class HudController {
   constructor(app) {
@@ -58,6 +58,10 @@ export class HudController {
       this.app.replayIntro();
       this.syncNebulaButton(false);
       this.showToast('✦ 正在重播星河聚合成树开场动画');
+    });
+
+    document.getElementById('btn-love-show').addEventListener('click', () => {
+      this.app.triggerLoveCelebration();
     });
 
     const btnNebula = document.getElementById('btn-nebula');
@@ -232,6 +236,7 @@ export class HudController {
     bindToggle('toggle-characters', (v) => (this.app.village.charactersGroup.visible = v));
     bindToggle('toggle-aurora', (v) => (this.app.sky.auroraGroup.visible = v));
     bindToggle('toggle-snow', (v) => (this.app.sky.snowGroup.visible = v));
+    bindToggle('toggle-romantic', (v) => (this.app.romantic.group.visible = v));
     bindToggle('toggle-photos', (v) => (this.app.photos.group.visible = v));
 
     // Sliders
@@ -266,15 +271,20 @@ export class HudController {
       files.forEach((file) => {
         if (this.app.photos.items.length >= 25) return;
         const reader = new FileReader();
-        reader.onload = () => {
-          const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 14) || '我的圣诞照片';
-          this.app.photos.addPhoto(reader.result, cleanName);
+        reader.onload = async () => {
+          const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 14) || '我们的圣诞记忆';
+          try {
+            const framed = await createPolaroidFromImage(reader.result, cleanName, 'For 琼 & Amy');
+            this.app.photos.addPhoto(framed, cleanName);
+          } catch {
+            this.app.photos.addPhoto(reader.result, cleanName);
+          }
           this.renderPhotoGrid();
         };
         reader.readAsDataURL(file);
       });
       input.value = '';
-      this.showToast(`🖼️ 已将 ${files.length} 张图片挂上星河圣诞树！`);
+      this.showToast(`🖼️ 已将 ${files.length} 张专属照片装裱成发光拍立得挂上星河树！`);
     });
 
     document.getElementById('btn-load-sample-photos').addEventListener('click', () => {
@@ -362,12 +372,12 @@ export class HudController {
     });
 
     document.getElementById('btn-reset-blessing').addEventListener('click', () => {
-      toEl.value = 'TO: 亲爱的你';
+      toEl.value = 'TO: 最爱的 琼 & 宝贝 Amy';
       linesEl.value =
-        '愿星河长明，驯鹿踏雪而来，\n把这一年所有的温柔与惊喜，\n悄悄放进你的圣诞袜里，\n平安顺遂，岁岁常欢愉。';
-      fromEl.value = '—— 圣诞老人与星河守望者';
-      fwTextEl.value = 'MERRY XMAS';
-      this.showToast('已恢复默认冬日祝福');
+        '亲爱的琼，谢谢你把日子点亮成温柔童话，\n宝贝 Amy，愿你永远带着笑声与奇遇长大，\n今夜满天星河、极光与许愿天灯，\n只为我最爱的你们闪耀，圣诞快乐！';
+      fromEl.value = '—— 永远爱你们的专属圣诞守望者';
+      fwTextEl.value = 'LOVE 琼 & AMY';
+      this.showToast('已恢复致 琼 & Amy 的专属冬日情书');
     });
   }
 
@@ -410,6 +420,8 @@ export class HudController {
       if (key === ' ') {
         e.preventDefault();
         document.getElementById('btn-play').click();
+      } else if (key === 'l') {
+        document.getElementById('btn-love-show').click();
       } else if (key === 'n') {
         document.getElementById('btn-nebula').click();
       } else if (key === 'f') {

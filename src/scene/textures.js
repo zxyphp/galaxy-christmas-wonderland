@@ -189,58 +189,117 @@ export function createCandyCaneTexture() {
 }
 
 /**
- * Generates decorative built-in Christmas illustration cards for the Photo Ornaments system
- * so the scene looks rich immediately and users can also upload their own images.
+ * Wraps any real family photo (URL or DataURL) into a warm, glowing Polaroid card
+ * with crisp aspect-ratio cover cropping and an elegant handwritten caption underneath.
+ */
+export function createPolaroidFromImage(imgUrl, caption = '最爱的你们', subtitle = 'For 琼 & Amy') {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 470;
+      const ctx = canvas.getContext('2d');
+
+      // Warm cream Polaroid paper card
+      ctx.fillStyle = '#fdf8ef';
+      ctx.fillRect(0, 0, 400, 470);
+
+      // Subtle inner gold hairline border
+      ctx.strokeStyle = 'rgba(218, 175, 92, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, 8, 384, 454);
+
+      // Center-crop ("object-fit: cover") into 356x356 photo window
+      const boxX = 22;
+      const boxY = 22;
+      const boxW = 356;
+      const boxH = 348;
+
+      const scale = Math.max(boxW / img.width, boxH / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const dx = boxX + (boxW - drawW) / 2;
+      const dy = boxY + (boxH - drawH) / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(boxX, boxY, boxW, boxH);
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+      ctx.restore();
+
+      // Handwritten caption at bottom
+      ctx.fillStyle = '#3b2420';
+      ctx.font = '600 24px "Noto Serif SC", "PingFang SC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(caption.slice(0, 14), 200, 412);
+
+      ctx.fillStyle = '#a07d56';
+      ctx.font = 'italic 15px "Cinzel", serif';
+      ctx.fillText(subtitle, 200, 442);
+
+      resolve(canvas.toDataURL('image/jpeg', 0.92));
+    };
+    img.onerror = reject;
+    img.src = imgUrl;
+  });
+}
+
+/**
+ * Generates decorative built-in romantic Polaroid cards dedicated to 琼 & Amy
+ * so the 3D tree immediately glows with their names even before real photos are added.
  */
 export function createBuiltInPhotoCards() {
   const configs = [
     {
-      title: '北极星夜',
-      subtitle: 'Starry Eve',
-      bgA: '#0b1838',
-      bgB: '#1d4d5e',
-      accent: '#ffd87a',
-      icon: 'star',
+      title: '致最爱的 琼',
+      subtitle: 'My Forever Love',
+      bgA: '#3b0e28',
+      bgB: '#852452',
+      accent: '#ffbad9',
+      icon: 'heart',
     },
     {
-      title: '驯鹿雪橇',
-      subtitle: 'Santa Express',
-      bgA: '#3a0e22',
-      bgB: '#7a1f3d',
-      accent: '#ffe08c',
-      icon: 'sleigh',
+      title: '宝贝小公主 Amy',
+      subtitle: 'Sweetest Star',
+      bgA: '#13244a',
+      bgB: '#325a94',
+      accent: '#ffe08a',
+      icon: 'crown',
     },
     {
-      title: '冬日暖屋',
-      subtitle: 'Cozy Cabin',
-      bgA: '#13243e',
-      bgB: '#2a4a6b',
-      accent: '#ffbf5e',
+      title: '一家人的暖冬',
+      subtitle: 'Home & Warmth',
+      bgA: '#1a243d',
+      bgB: '#3a5575',
+      accent: '#ffcf72',
       icon: 'cabin',
     },
     {
-      title: '冰雪奇迹',
-      subtitle: 'Winter Magic',
-      bgA: '#0f2042',
-      bgB: '#2c5d8a',
-      accent: '#b5f4ff',
-      icon: 'snowflake',
+      title: '给 琼 的极光',
+      subtitle: 'Aurora Promise',
+      bgA: '#1b1138',
+      bgB: '#51287d',
+      accent: '#ff9de2',
+      icon: 'star',
     },
     {
-      title: '平安喜乐',
-      subtitle: 'Warm Wishes',
+      title: 'Amy 的圣诞夜',
+      subtitle: 'Magic & Gifts',
       bgA: '#102b24',
-      bgB: '#205b45',
+      bgB: '#22614a',
       accent: '#f8d47b',
       icon: 'gift',
     },
     {
-      title: '极光之约',
-      subtitle: 'Aurora Dream',
-      bgA: '#1b1138',
-      bgB: '#4a2270',
-      accent: '#ff9de2',
-      icon: 'aurora',
+      title: '岁岁常相伴',
+      subtitle: 'Love 琼 & Amy',
+      bgA: '#2a132c',
+      bgB: '#66264b',
+      accent: '#ffd89b',
+      icon: 'snowflake',
     },
   ];
 
@@ -272,7 +331,7 @@ export function createBuiltInPhotoCards() {
       ctx.fill();
     }
 
-    // Soft glowing moon/orb
+    // Soft glowing orb
     const orb = ctx.createRadialGradient(180, 145, 10, 180, 145, 95);
     orb.addColorStop(0, cfg.accent);
     orb.addColorStop(0.5, 'rgba(255,255,255,0.16)');
@@ -297,7 +356,29 @@ export function createBuiltInPhotoCards() {
     ctx.fillStyle = cfg.accent;
     ctx.strokeStyle = '#fff9eb';
     ctx.lineWidth = 3;
-    if (cfg.icon === 'star') {
+    if (cfg.icon === 'heart') {
+      ctx.beginPath();
+      ctx.moveTo(0, 38);
+      ctx.bezierCurveTo(-56, 4, -60, -44, -26, -46);
+      ctx.bezierCurveTo(-8, -48, 0, -28, 0, -20);
+      ctx.bezierCurveTo(0, -28, 8, -48, 26, -46);
+      ctx.bezierCurveTo(60, -44, 56, 4, 0, 38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (cfg.icon === 'crown') {
+      ctx.beginPath();
+      ctx.moveTo(-48, 26);
+      ctx.lineTo(-56, -24);
+      ctx.lineTo(-22, 2);
+      ctx.lineTo(0, -38);
+      ctx.lineTo(22, 2);
+      ctx.lineTo(56, -24);
+      ctx.lineTo(48, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (cfg.icon === 'star') {
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         const r = i % 2 === 0 ? 52 : 22;
@@ -328,7 +409,7 @@ export function createBuiltInPhotoCards() {
       ctx.arc(-14, 4, 14, 0, Math.PI * 2);
       ctx.arc(14, 4, 14, 0, Math.PI * 2);
       ctx.stroke();
-    } else if (cfg.icon === 'snowflake') {
+    } else {
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
@@ -341,19 +422,6 @@ export function createBuiltInPhotoCards() {
         ctx.lineTo(14, -40);
         ctx.stroke();
         ctx.restore();
-      }
-    } else {
-      // Stylized pine tree silhouette
-      ctx.fillStyle = cfg.accent;
-      for (let layer = 0; layer < 3; layer++) {
-        const yTop = -44 + layer * 28;
-        const w = 26 + layer * 16;
-        ctx.beginPath();
-        ctx.moveTo(0, yTop);
-        ctx.lineTo(-w, yTop + 42);
-        ctx.lineTo(w, yTop + 42);
-        ctx.closePath();
-        ctx.fill();
       }
     }
     ctx.restore();

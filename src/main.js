@@ -14,11 +14,13 @@ import {
   createWarmWindowTexture,
   createCandyCaneTexture,
   createBuiltInPhotoCards,
+  createPolaroidFromImage,
 } from './scene/textures.js';
 import { GalaxyParticleTree } from './scene/particleTree.js';
 import { SantaSleighSystem } from './scene/sleighAndSanta.js';
 import { WinterVillage } from './scene/winterVillage.js';
 import { SkyEffects } from './scene/skyEffects.js';
+import { RomanticEffects } from './scene/romanticEffects.js';
 import { PhotoOrnamentsSystem } from './scene/photoOrnaments.js';
 import { ChristmasAudio } from './audio/christmasAudio.js';
 import { HudController } from './ui/hud.js';
@@ -31,7 +33,7 @@ class GalaxyChristmasApp {
     this.isNebula = false;
     this.autoRotate = true;
     this.followSleigh = false;
-    this.fireworkSkyText = 'MERRY XMAS';
+    this.fireworkSkyText = 'LOVE 琼 & AMY';
     this.countdownTimers = [];
 
     // Smooth camera lerp target
@@ -48,10 +50,8 @@ class GalaxyChristmasApp {
     this.hud = new HudController(this);
     this.applyTheme(this.currentThemeId);
 
-    // Pre-load 6 built-in festive Polaroid ornaments so the 3D scene immediately looks rich & story-filled
-    const defaultCards = createBuiltInPhotoCards();
-    defaultCards.forEach((card) => this.photos.addPhoto(card.dataUrl, card.name));
-    this.hud.renderPhotoGrid();
+    // Load real family photos from public/assets/photos/manifest.json if present, plus Qiong & Amy Polaroids
+    this.loadInitialFamilyPhotos();
 
     // FPS tracking & loop
     this.clock = new THREE.Clock();
@@ -199,9 +199,50 @@ class GalaxyChristmasApp {
     this.sky = new SkyEffects(this.glowTexture, this.snowflakeTexture, this.starFlareTexture, theme, quality);
     this.scene.add(this.sky.group);
 
+    // 4.5 Romantic Wish Sky Lanterns & Spiraling Heart Particles
+    this.romantic = new RomanticEffects(this.glowTexture);
+    this.scene.add(this.romantic.group);
+
     // 5. Floating 3D Photo Ornaments orbiting the tree
     this.photos = new PhotoOrnamentsSystem();
     this.scene.add(this.photos.group);
+  }
+
+  async loadInitialFamilyPhotos() {
+    let loadedRealCount = 0;
+    try {
+      const res = await fetch('./assets/photos/manifest.json', { cache: 'no-cache' });
+      if (res.ok) {
+        const json = await res.json();
+        const entries = Array.isArray(json.photos) ? json.photos : [];
+        for (const entry of entries) {
+          if (this.photos.items.length >= 25) break;
+          const file = typeof entry === 'string' ? entry : entry.file;
+          if (!file) continue;
+          const caption = (typeof entry === 'object' && entry.caption) || file.replace(/\.[^.]+$/, '');
+          const subtitle = (typeof entry === 'object' && entry.subtitle) || 'For 琼 & Amy';
+          try {
+            const framed = await createPolaroidFromImage(`./assets/photos/${file}`, caption, subtitle);
+            this.photos.addPhoto(framed, caption);
+            loadedRealCount++;
+          } catch {
+            // Skip unreadable entry cleanly
+          }
+        }
+      }
+    } catch {
+      // No custom manifest yet; fall back cleanly
+    }
+
+    // Add personalized Qiong & Amy Polaroid cards (all 6 if no real photos yet, or top 2 love cards as accents)
+    const builtIns = createBuiltInPhotoCards();
+    const cardsToAdd = loadedRealCount >= 4 ? builtIns.slice(0, 2) : builtIns;
+    cardsToAdd.forEach((card) => {
+      if (this.photos.items.length < 25) {
+        this.photos.addPhoto(card.dataUrl, card.name);
+      }
+    });
+    this.hud.renderPhotoGrid();
   }
 
   initInteractions() {
@@ -272,7 +313,12 @@ class GalaxyChristmasApp {
     } else if (type === 'deer') {
       this.village.triggerDeerHop(index);
       this.audio.playSleighBells();
-      this.hud.showToast('🦌 森林小鹿欢快地跃起，铃铛叮当作响！');
+      const deerMsgs = [
+        '🦌 鹿爸爸欢快跃起，愿永远守护 琼 和 Amy！',
+        '🦌 温柔的鹿妈妈（致 琼）轻盈跃起，向你送出星河拥抱 💖',
+        '🦌 调皮小幼鹿（致 Amy）开心地蹦了起来，祝小公主圣诞快乐 🎀',
+      ];
+      this.hud.showToast(deerMsgs[index] || '🦌 森林小鹿欢快地跃起，铃铛叮当作响！');
     } else if (type === 'cabin') {
       this.village.triggerCabinGlow();
       this.audio.playWishHarp();
@@ -371,6 +417,49 @@ class GalaxyChristmasApp {
     this.audio.playWishHarp();
   }
 
+  /**
+   * One-click Romantic Celebration dedicated to 琼 & Amy:
+   * - Launches heart-shaped rose-gold fireworks & wish meteors
+   * - Releases rising warm sky lanterns & heart particle surge
+   * - Spells "LOVE 琼 & AMY" in golden 3D sky particles
+   * - Reveals the animated winter love letter overlay
+   */
+  triggerLoveCelebration() {
+    this.romantic.group.visible = true;
+    const romToggle = document.getElementById('toggle-romantic');
+    if (romToggle) romToggle.checked = true;
+
+    this.romantic.triggerRomanticSurge();
+    this.sky.spawnWishMeteorShower(7);
+    this.audio.playWishHarp();
+
+    // Smoothly pull camera into an epic wide romantic framing so sky text, heart fireworks & tree shine together
+    this.followSleigh = false;
+    this.controls.autoRotate = this.autoRotate;
+    this.camTransition = {
+      targetPos: new THREE.Vector3(0, 14.2, 44),
+      targetLook: new THREE.Vector3(0, 11.2, 0),
+    };
+
+    // Launch a synchronized trio of heart-shaped rose-gold & golden fireworks!
+    this.sky.launchFirework({ x: -11, y: 19, z: -10 }, 'heart', 0xff7eb6);
+    setTimeout(() => this.sky.launchFirework({ x: 0, y: 23, z: -12 }, 'heart', 0xffd166), 380);
+    setTimeout(() => this.sky.launchFirework({ x: 11, y: 19, z: -10 }, 'heart', 0xff6b9d), 760);
+
+    // Spell personalized sky text cleanly framed between the top bar and the tree star
+    const skyText = document.getElementById('input-firework-text')?.value?.trim() || 'LOVE 琼 & AMY';
+    this.tree.showSkyText(skyText, 6.8, 19.6, 0.036);
+
+    // Show the glowing handwritten love letter overlay for 琼 & Amy
+    const to = document.getElementById('input-blessing-to')?.value || 'TO: 最爱的 琼 & 宝贝 Amy';
+    const body =
+      document.getElementById('input-blessing-lines')?.value ||
+      '亲爱的琼，谢谢你把日子点亮成温柔童话，\n宝贝 Amy，愿你永远带着笑声与奇遇长大，\n今夜满天星河、极光与许愿天灯，\n只为我最爱的你们闪耀，圣诞快乐！';
+    const from = document.getElementById('input-blessing-from')?.value || '—— 永远爱你们的专属圣诞守望者';
+    this.hud.showBlessingOverlay(to, body, from);
+    this.hud.showToast('💖 专属星河告白已点亮：致最爱的 琼 & 宝贝 Amy！');
+  }
+
   setCameraPreset(key) {
     const preset = CAMERA_PRESETS[key];
     if (!preset) return;
@@ -414,14 +503,23 @@ class GalaxyChristmasApp {
     const ctx = out.getContext('2d');
     ctx.drawImage(srcCanvas, 0, 0);
 
-    // Paint greeting title & subtle card border
+    // Paint greeting title, family dedication subtitle & subtle card watermark
     const title = document.getElementById('greeting')?.textContent?.trim() || 'Merry Christmas';
+    const sub = document.getElementById('dedication-subtitle')?.textContent?.trim() || '';
     ctx.save();
     ctx.font = `400 ${Math.round(out.width * 0.048)}px "Great Vibes", serif`;
     ctx.fillStyle = '#fdf2d6';
     ctx.shadowColor = 'rgba(248, 212, 123, 0.85)';
     ctx.shadowBlur = 24;
-    ctx.fillText(title, Math.round(out.width * 0.04), Math.round(out.height * 0.12));
+    ctx.fillText(title, Math.round(out.width * 0.04), Math.round(out.height * 0.11));
+
+    if (sub) {
+      ctx.font = `500 ${Math.round(out.width * 0.017)}px "Noto Serif SC", sans-serif`;
+      ctx.fillStyle = '#ffe3ef';
+      ctx.shadowColor = 'rgba(255, 130, 185, 0.8)';
+      ctx.shadowBlur = 16;
+      ctx.fillText(sub, Math.round(out.width * 0.04), Math.round(out.height * 0.15));
+    }
 
     ctx.font = `500 ${Math.round(out.width * 0.012)}px "Cinzel", serif`;
     ctx.fillStyle = 'rgba(248, 212, 123, 0.75)';
@@ -455,6 +553,7 @@ class GalaxyChristmasApp {
     this.sleigh.update(dt, elapsed, this.camera);
     this.village.update(dt, elapsed, this.camera);
     this.sky.update(dt, elapsed);
+    this.romantic.update(dt, elapsed);
     this.photos.update(dt, elapsed);
 
     // Camera modes: Follow Sleigh or Smooth Preset Transition

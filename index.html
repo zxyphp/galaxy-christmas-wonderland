@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#05040b" />
-  <title>星河圣诞奇境 · Galaxy Christmas Wonderland</title>
+  <title>星河圣诞奇境 · 致最爱的 琼 & Amy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Long+Cang&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
     <div id="loading-overlay" aria-live="polite">
       <div class="loading-box">
         <div class="loading-star">✦</div>
-        <div class="loading-title">星河圣诞奇境</div>
+        <div class="loading-title">星河圣诞奇境 · 致 琼 & Amy</div>
         <div class="loading-subtitle" id="loading-status">正在唤醒圣诞老人、驯鹿与童话雪屋...</div>
         <div class="loading-bar-track">
           <div class="loading-bar-fill" id="loading-bar-fill"></div>
@@ -26,9 +26,10 @@
       </div>
     </div>
 
-    <!-- Top-Left Editable Greeting & Countdown -->
+    <!-- Top-Left Editable Greeting, Family Dedication & Countdown -->
     <div id="hero-header">
       <h1 id="greeting" contenteditable="true" spellcheck="false" title="点击即可编辑圣诞标题">Merry Christmas</h1>
+      <div id="dedication-subtitle" contenteditable="true" spellcheck="false" title="点击即可编辑专属浪漫寄语">💖 致最爱的 琼 & 宝贝 Amy · 星河永远偏爱你们</div>
       <div id="countdown-pill" title="距离下一个圣诞节">
         <span class="pulse-dot"></span>
         <span id="countdown-text">正在计算圣诞倒计时...</span>
@@ -65,6 +66,7 @@
         <button id="btn-intro" class="tb-btn icon-only" title="重播开场聚合成树动画 (I)">✦</button>
         <div class="tb-sep"></div>
 
+        <button id="btn-love-show" class="tb-btn love-btn" title="开启致 琼 & Amy 浪漫星河告白秀 (L)">💖 致 琼 & Amy</button>
         <button id="btn-nebula" class="tb-btn" title="星云散开 / 聚合成树 (N)">星云散开</button>
         <button id="btn-fireworks" class="tb-btn" title="开启/停止倒计时烟花秀 (F)">🎆 烟花秀</button>
         <button id="btn-drop-gift" class="tb-btn" title="圣诞老人空投发光礼盒 (D)">🎁 空投礼物</button>
@@ -152,6 +154,7 @@
               <label class="toggle-item"><input type="checkbox" id="toggle-characters" checked /> <span>🦌 地面小鹿、雪人与礼盒</span></label>
               <label class="toggle-item"><input type="checkbox" id="toggle-aurora" checked /> <span>🌌 流动北极光与弯月</span></label>
               <label class="toggle-item"><input type="checkbox" id="toggle-snow" checked /> <span>❄️ 双层立体飘雪</span></label>
+              <label class="toggle-item"><input type="checkbox" id="toggle-romantic" checked /> <span>🏮 许愿天灯与星河爱心</span></label>
               <label class="toggle-item"><input type="checkbox" id="toggle-photos" checked /> <span>🖼️ 环绕星河照片挂件</span></label>
             </div>
           </div>
@@ -190,7 +193,7 @@
           <button class="modal-close" data-close="modal-photos">✕</button>
         </div>
         <div class="modal-body">
-          <p class="modal-desc">上传你喜爱的照片或生成的圣诞插画，它们会化作发光 3D 挂件环绕圣诞树轻轻旋转；在 3D 画面中点击任意挂件可平滑拉近欣赏。</p>
+          <p class="modal-desc">上传 琼、Amy 或一家人的照片，它们会自动装裱成暖金发光拍立得，环绕圣诞树温柔旋转；点击任意相框可平滑推进特写欣赏。</p>
           <div class="photo-actions">
             <label class="primary-btn upload-label">
               ＋ 上传本地图片
@@ -214,22 +217,22 @@
         <div class="modal-body form-body">
           <div class="form-group">
             <label for="input-blessing-to">称呼 / 抬头</label>
-            <input type="text" id="input-blessing-to" value="TO: 亲爱的你" maxlength="40" />
+            <input type="text" id="input-blessing-to" value="TO: 最爱的 琼 & 宝贝 Amy" maxlength="40" />
           </div>
           <div class="form-group">
             <label for="input-blessing-lines">祝福正文（每行一句，逐行柔光浮现）</label>
-            <textarea id="input-blessing-lines" rows="4">愿星河长明，驯鹿踏雪而来，
-把这一年所有的温柔与惊喜，
-悄悄放进你的圣诞袜里，
-平安顺遂，岁岁常欢愉。</textarea>
+            <textarea id="input-blessing-lines" rows="4">亲爱的琼，谢谢你把日子点亮成温柔童话，
+宝贝 Amy，愿你永远带着笑声与奇遇长大，
+今夜满天星河、极光与许愿天灯，
+只为我最爱的你们闪耀，圣诞快乐！</textarea>
           </div>
           <div class="form-group">
             <label for="input-blessing-from">落款署名（选填）</label>
-            <input type="text" id="input-blessing-from" value="—— 圣诞老人与星河守望者" maxlength="40" />
+            <input type="text" id="input-blessing-from" value="—— 永远爱你们的专属圣诞守望者" maxlength="40" />
           </div>
           <div class="form-group">
             <label for="input-firework-text">烟花秀星空粒子文字（支持中英文/数字）</label>
-            <input type="text" id="input-firework-text" value="MERRY XMAS" maxlength="16" />
+            <input type="text" id="input-firework-text" value="LOVE 琼 & AMY" maxlength="16" />
           </div>
           <div class="form-actions">
             <button id="btn-save-blessing" class="primary-btn">保存并展示祝福 ✨</button>
